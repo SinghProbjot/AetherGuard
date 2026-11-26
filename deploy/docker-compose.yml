@@ -1,0 +1,42 @@
+# Stack di casa su Raspberry Pi 5 (o mini-PC).
+#   cp deploy/.env.example deploy/.env      # e compila i valori
+#   cp server/config.example.toml deploy/config.toml   # source.kind = "ruview", ruview_ws_url = ws://ruview:3000/ws/sensing
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# Per provare senza nodi ESP32: CSI_SOURCE=auto (RuView simula) oppure source.kind = "simulator" nel config.
+
+services:
+  ruview:
+    image: ruvnet/wifi-densepose:latest      # immagine ufficiale RuView, multi-arch
+    restart: unless-stopped
+    environment:
+      RUVIEW_API_TOKEN: ${RUVIEW_API_TOKEN:?imposta RUVIEW_API_TOKEN in deploy/.env}
+      CSI_SOURCE: ${CSI_SOURCE:-esp32}
+      RUVIEW_UDP_ALLOW: ${RUVIEW_UDP_ALLOW:-192.168.1.0/24}   # IP/subnet dei nodi ESP32
+    ports:
+      - "5005:5005/udp"                     # frame CSI dai nodi
+      - "127.0.0.1:3000:3000"               # dashboard RuView, solo locale
+
+  core:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        WITH_LAYA: ${WITH_LAYA:-0}
+    restart: unless-stopped
+    depends_on: [ruview]
+    environment:
+      AG_TOKEN: ${AG_TOKEN:?imposta AG_TOKEN in deploy/.env}
+      AG_PIN: ${AG_PIN:?imposta AG_PIN in deploy/.env}
+      RUVIEW_API_TOKEN: ${RUVIEW_API_TOKEN}
+      TZ: Europe/Rome
+    volumes:
+      - ./config.toml:/srv/server/config.toml:ro
+      - ag-data:/srv/server/data            # SQLite, registrazioni, chiavi VAPID
+      - hf-cache:/root/.cache/huggingface   # pesi Laya, scaricati una volta
+    ports:
+      - "8700:8700"                         # app + API (esporre fuori casa solo via Tailscale)
+
+volumes:
+  ag-data:
+  hf-cache:

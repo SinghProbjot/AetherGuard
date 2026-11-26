@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+node_modules/
+dist/
+data/
+recordings/
+*.sqlite
+*.db
+server/config.toml
+deploy/.env
+deploy/config.toml
+*.egg-info/
+*.tsbuildinfo
+.pytest_cache/

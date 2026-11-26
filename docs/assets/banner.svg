@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f14"/>
+      <stop offset="0.6" stop-color="#0d1a21"/>
+      <stop offset="1" stop-color="#0f2c2f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.79" cy="0.58" r="0.42">
+      <stop offset="0" stop-color="#4fd1c5" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#4fd1c5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5b942" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#f5b942" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="320" rx="22"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="320" fill="url(#bg)"/>
+    <rect width="1280" height="320" fill="url(#grid)"/>
+    <rect width="1280" height="320" fill="url(#glow)"/>
+
+    <!-- WiFi field around the house -->
+    <g fill="none" stroke="#4fd1c5">
+      <circle cx="1010" cy="196" r="70" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="1010" cy="196" r="112" stroke-opacity="0.36" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <circle cx="1010" cy="196" r="156" stroke-opacity="0.24" stroke-width="2"/>
+      <circle cx="1010" cy="196" r="202" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <circle cx="1010" cy="196" r="250" stroke-opacity="0.08" stroke-width="2"/>
+    </g>
+
+    <!-- house -->
+    <g stroke="#e6edf3" stroke-width="3" stroke-linejoin="round" fill="#0b0f14" fill-opacity="0.75">
+      <path d="M948 206 L1010 152 L1072 206 V256 H948 Z"/>
+    </g>
+    <path d="M1010 152 V256 M948 226 H1010" stroke="#e6edf3" stroke-opacity="0.25" stroke-width="2"/>
+
+    <!-- sensing nodes -->
+    <g fill="#4fd1c5">
+      <rect x="954" y="232" width="10" height="10" rx="2"/>
+      <rect x="1056" y="232" width="10" height="10" rx="2"/>
+      <rect x="1005" y="168" width="10" height="10" rx="2"/>
+    </g>
+
+    <!-- detected presence -->
+    <circle cx="1040" cy="232" r="26" fill="url(#hot)"/>
+    <circle cx="1040" cy="222" r="5" fill="#f5b942"/>
+    <path d="M1040 228 V244 M1033 234 H1047 M1040 244 L1034 252 M1040 244 L1046 252" stroke="#f5b942" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- logo -->
+    <g transform="translate(64 96) scale(3.6)" fill="none" stroke="#4fd1c5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" stroke-width="1.5"/>
+      <path d="M8.5 12.5a5 5 0 0 1 7 0M10.2 14.5a2.4 2.4 0 0 1 3.6 0" stroke-width="1.4"/>
+      <circle cx="12" cy="16.6" r="0.9" fill="#4fd1c5" stroke="none"/>
+    </g>
+
+    <!-- wordmark -->
+    <text x="176" y="160" font-size="66" font-weight="700" fill="#e6edf3" letter-spacing="-1">Aether<tspan fill="#4fd1c5">Guard</tspan></text>
+    <text x="178" y="203" font-size="22" fill="#9fb0c0">Home security that senses motion through WiFi, not cameras.</text>
+
+    <!-- pills -->
+    <g font-size="14" font-weight="600" fill="#cfe9e6">
+      <rect x="178" y="232" width="150" height="32" rx="16" fill="#4fd1c5" fill-opacity="0.12" stroke="#4fd1c5" stroke-opacity="0.45"/>
+      <text x="253" y="253" text-anchor="middle">WiFi CSI sensing</text>
+      <rect x="340" y="232" width="166" height="32" rx="16" fill="#4fd1c5" fill-opacity="0.12" stroke="#4fd1c5" stroke-opacity="0.45"/>
+      <text x="423" y="253" text-anchor="middle">System 1 decisions</text>
+      <rect x="518" y="232" width="176" height="32" rx="16" fill="#4fd1c5" fill-opacity="0.12" stroke="#4fd1c5" stroke-opacity="0.45"/>
+      <text x="606" y="253" text-anchor="middle">Progressive Web App</text>
+      <rect x="706" y="232" width="116" height="32" rx="16" fill="#4fd1c5" fill-opacity="0.12" stroke="#4fd1c5" stroke-opacity="0.45"/>
+      <text x="764" y="253" text-anchor="middle">Self hosted</text>
+    </g>
+  </g>
+</svg>

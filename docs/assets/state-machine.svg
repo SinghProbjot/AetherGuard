@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9fb0c0"/>
+    </marker>
+    <style>
+      .st { fill: #131a22; stroke-width: 2.2; }
+      .n { font-size: 15px; font-weight: 800; letter-spacing: 1px; }
+      .d { font-size: 12px; fill: #8b98a8; }
+      .e { fill: none; stroke: #9fb0c0; stroke-width: 1.8; }
+      .el { font-size: 12px; fill: #cfd8e3; }
+    </style>
+  </defs>
+  <rect width="1200" height="380" rx="18" fill="#0b0f14"/>
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#e6edf3">Alarm state machine</text>
+  <text x="40" y="66" font-size="13" fill="#8b98a8">Pure logic, driven by the detector, the timers and the app</text>
+
+  <!-- states -->
+  <rect x="40" y="150" width="150" height="72" rx="14" class="st" stroke="#6b7a8c"/>
+  <text x="115" y="182" text-anchor="middle" class="n" fill="#9fb0c0">DISARMED</text>
+  <text x="115" y="203" text-anchor="middle" class="d">Live view only</text>
+
+  <rect x="275" y="150" width="150" height="72" rx="14" class="st" stroke="#f5b942"/>
+  <text x="350" y="182" text-anchor="middle" class="n" fill="#f5b942">ARMING</text>
+  <text x="350" y="203" text-anchor="middle" class="d">Time to leave</text>
+
+  <rect x="510" y="150" width="150" height="72" rx="14" class="st" stroke="#3ddc97"/>
+  <text x="585" y="182" text-anchor="middle" class="n" fill="#3ddc97">ARMED</text>
+  <text x="585" y="203" text-anchor="middle" class="d">Guarding, pre buffer</text>
+
+  <rect x="745" y="150" width="150" height="72" rx="14" class="st" stroke="#f5b942"/>
+  <text x="820" y="182" text-anchor="middle" class="n" fill="#f5b942">PENDING</text>
+  <text x="820" y="203" text-anchor="middle" class="d">Recording, can disarm</text>
+
+  <rect x="980" y="150" width="150" height="72" rx="14" class="st" stroke="#ff5d5d"/>
+  <text x="1055" y="182" text-anchor="middle" class="n" fill="#ff5d5d">TRIGGERED</text>
+  <text x="1055" y="203" text-anchor="middle" class="d">Alarm, recording</text>
+
+  <!-- forward transitions -->
+  <path d="M192 186 H271" class="e" marker-end="url(#a)"/>
+  <text x="232" y="140" text-anchor="middle" class="el">arm from the app</text>
+
+  <path d="M427 186 H506" class="e" marker-end="url(#a)"/>
+  <text x="467" y="140" text-anchor="middle" class="el">exit delay over</text>
+
+  <path d="M662 186 H741" class="e" marker-end="url(#a)"/>
+  <text x="702" y="140" text-anchor="middle" class="el">presence confirmed</text>
+
+  <path d="M897 186 H976" class="e" marker-end="url(#a)"/>
+  <text x="937" y="140" text-anchor="middle" class="el">entry delay over</text>
+
+  <!-- filtered: pending back to armed (above) -->
+  <path d="M800 148 V104 Q800 94 790 94 H615 Q605 94 605 104 V146" class="e" stroke-dasharray="5 5" marker-end="url(#a)"/>
+  <text x="702" y="86" text-anchor="middle" class="el">filtered by the decision layer (gate mode)</text>
+
+  <!-- event closed: triggered back to armed (below) -->
+  <path d="M1055 224 V264 Q1055 274 1045 274 H595 Q585 274 585 264 V226" class="e" marker-end="url(#a)"/>
+  <text x="820" y="266" text-anchor="middle" class="el">event closed after a quiet period, stays armed</text>
+
+  <!-- disarm from any state -->
+  <path d="M1110 224 V320 Q1110 330 1100 330 H125 Q115 330 115 320 V226" class="e" stroke="#ff5d5d" stroke-opacity=".7" marker-end="url(#a)"/>
+  <text x="612" y="350" text-anchor="middle" class="el">disarm with PIN, from any state</text>
+</svg>

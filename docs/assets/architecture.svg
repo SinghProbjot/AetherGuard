@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4fd1c5"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7a8c"/>
+    </marker>
+    <style>
+      .zone { fill: #10171f; stroke: #243040; stroke-width: 1.5; }
+      .zlabel { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; fill: #6b7a8c; }
+      .box { fill: #16202b; stroke: #2c3b4e; stroke-width: 1.5; }
+      .core { fill: #0f2226; stroke: #4fd1c5; stroke-opacity: .55; stroke-width: 1.5; }
+      .mod { fill: #16262c; stroke: #2e4a50; stroke-width: 1.2; }
+      .fut { fill: none; stroke: #6b7a8c; stroke-width: 1.4; stroke-dasharray: 6 5; }
+      .t { font-size: 15px; font-weight: 700; fill: #e6edf3; }
+      .tm { font-size: 13px; font-weight: 600; fill: #e6edf3; }
+      .s { font-size: 12px; fill: #8b98a8; }
+      .sx { font-size: 11px; fill: #6b7a8c; }
+      .acc { fill: #4fd1c5; }
+      .flow { fill: none; stroke: #4fd1c5; stroke-width: 1.8; }
+      .flowd { fill: none; stroke: #6b7a8c; stroke-width: 1.6; stroke-dasharray: 5 5; }
+      .lbl { font-size: 11px; fill: #9fb0c0; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="780" rx="18" fill="#0b0f14"/>
+  <text x="40" y="46" font-size="20" font-weight="700" fill="#e6edf3">AetherGuard system architecture</text>
+  <text x="40" y="68" class="s">From radio waves in the house to an alert on the phone</text>
+
+  <!-- ===== Zone A: home network ===== -->
+  <rect x="30" y="90" width="300" height="460" rx="14" class="zone"/>
+  <text x="50" y="116" class="zlabel">HOME NETWORK</text>
+
+  <rect x="56" y="132" width="248" height="72" rx="10" class="box"/>
+  <text x="76" y="162" class="t">Fiber router (TIM)</text>
+  <text x="76" y="182" class="s">WiFi transmitter, 2.4 GHz</text>
+  <g fill="none" stroke="#4fd1c5" stroke-linecap="round">
+    <path d="M270 150 a14 14 0 0 1 0 22" stroke-opacity=".9" stroke-width="2"/>
+    <path d="M278 144 a22 22 0 0 1 0 34" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M286 138 a30 30 0 0 1 0 46" stroke-opacity=".35" stroke-width="2"/>
+  </g>
+
+  <path d="M180 204 V236" class="flowd" marker-end="url(#ag)"/>
+  <text x="190" y="226" class="lbl">WiFi frames through the rooms</text>
+
+  <g>
+    <rect x="56" y="244" width="248" height="58" rx="10" class="box"/>
+    <rect x="72" y="262" width="22" height="22" rx="4" class="acc" fill-opacity=".85"/>
+    <text x="106" y="270" class="tm">ESP32-S3 node 1</text>
+    <text x="106" y="289" class="s">Living room, CSI receiver</text>
+
+    <rect x="56" y="314" width="248" height="58" rx="10" class="box"/>
+    <rect x="72" y="332" width="22" height="22" rx="4" class="acc" fill-opacity=".85"/>
+    <text x="106" y="340" class="tm">ESP32-S3 node 2</text>
+    <text x="106" y="359" class="s">Kitchen, CSI receiver</text>
+
+    <rect x="56" y="384" width="248" height="58" rx="10" class="box"/>
+    <rect x="72" y="402" width="22" height="22" rx="4" class="acc" fill-opacity=".85"/>
+    <text x="106" y="410" class="tm">ESP32-S3 node 3</text>
+    <text x="106" y="429" class="s">Bedroom, CSI receiver</text>
+  </g>
+  <text x="56" y="474" class="s">Each node measures how the WiFi signal</text>
+  <text x="56" y="491" class="s">is disturbed by people moving and sends</text>
+  <text x="56" y="508" class="s">Channel State Information to the server.</text>
+
+  <!-- nodes to RuView bus -->
+  <path d="M304 273 H350 M304 343 H350 M304 413 H350" class="flow"/>
+  <path d="M350 273 V413" class="flow"/>
+  <path d="M350 172 V273" class="flow"/>
+  <path d="M350 172 H408" class="flow" marker-end="url(#a)"/>
+  <text x="368" y="440" class="lbl" transform="rotate(-90 368 440)">CSI frames, UDP 5005</text>
+
+  <!-- ===== Zone B: home server ===== -->
+  <rect x="380" y="90" width="460" height="660" rx="14" class="zone"/>
+  <text x="400" y="116" class="zlabel">HOME SERVER  ·  RASPBERRY PI 5  ·  DOCKER</text>
+
+  <rect x="410" y="132" width="400" height="84" rx="10" class="box"/>
+  <text x="430" y="160" class="t">RuView sensing server</text>
+  <text x="430" y="180" class="s">Signal processing: presence, motion, person count</text>
+  <text x="430" y="199" class="sx">Rust  ·  open source (MIT)  ·  WebSocket /ws/sensing</text>
+
+  <path d="M610 216 V246" class="flow" marker-end="url(#a)"/>
+  <text x="620" y="236" class="lbl">sensing updates, JSON</text>
+
+  <rect x="410" y="250" width="400" height="420" rx="12" class="core"/>
+  <text x="430" y="278" class="t">AetherGuard Core</text>
+  <text x="566" y="278" class="s">Python  ·  FastAPI</text>
+
+  <rect x="430" y="294" width="360" height="44" rx="8" class="mod"/>
+  <text x="446" y="314" class="tm">Source adapter</text>
+  <text x="446" y="330" class="sx">RuView stream or built in simulator, normalized frames</text>
+
+  <path d="M610 338 V348" class="flow" marker-end="url(#a)"/>
+  <rect x="430" y="350" width="360" height="44" rx="8" class="mod"/>
+  <text x="446" y="370" class="tm">Intrusion detector</text>
+  <text x="446" y="386" class="sx">Confirmation window, ignored zones, still presence</text>
+
+  <path d="M610 394 V404" class="flow" marker-end="url(#a)"/>
+  <rect x="430" y="406" width="360" height="44" rx="8" class="mod"/>
+  <text x="446" y="426" class="tm">Alarm state machine</text>
+  <text x="446" y="442" class="sx">Disarmed, arming, armed, pending, triggered</text>
+
+  <path d="M520 450 V460 M700 450 V460" class="flow" marker-end="url(#a)"/>
+  <rect x="430" y="462" width="174" height="56" rx="8" class="mod"/>
+  <text x="446" y="484" class="tm">Recorder</text>
+  <text x="446" y="501" class="sx">Pre buffer, zstd files</text>
+  <rect x="616" y="462" width="174" height="56" rx="8" class="mod"/>
+  <text x="632" y="484" class="tm">Decision layer</text>
+  <text x="632" y="501" class="sx">Laya, runs locally</text>
+
+  <rect x="430" y="530" width="174" height="56" rx="8" class="mod"/>
+  <text x="446" y="552" class="tm">Storage on SSD</text>
+  <text x="446" y="569" class="sx">SQLite, quota, retention</text>
+  <rect x="616" y="530" width="174" height="56" rx="8" class="mod"/>
+  <text x="632" y="552" class="tm">Notifier</text>
+  <text x="632" y="569" class="sx">Web Push, ntfy</text>
+  <path d="M517 518 V528" class="flow" marker-end="url(#a)"/>
+
+  <rect x="430" y="598" width="360" height="56" rx="8" class="mod"/>
+  <text x="446" y="620" class="tm">API</text>
+  <text x="446" y="637" class="sx">REST commands, live WebSocket, serves the app</text>
+
+  <!-- future -->
+  <rect x="30" y="574" width="300" height="176" rx="14" class="fut"/>
+  <text x="50" y="600" class="zlabel">FUTURE INTEGRATIONS</text>
+  <text x="50" y="630" class="tm" fill-opacity=".8">Door and window contacts</text>
+  <text x="50" y="650" class="sx">Zigbee via MQTT</text>
+  <text x="50" y="678" class="tm" fill-opacity=".8">Siren and relay output</text>
+  <text x="50" y="698" class="sx">Triggered state drives the siren</text>
+  <text x="50" y="726" class="tm" fill-opacity=".8">IP cameras</text>
+  <text x="50" y="744" class="sx">Clips recorded only on events</text>
+  <path d="M330 662 H408" class="flowd" marker-end="url(#ag)"/>
+  <text x="338" y="652" class="lbl">MQTT</text>
+  <text x="430" y="712" class="s">Everything runs inside the house.</text>
+  <text x="430" y="730" class="s">No cloud account is required for sensing or alarms.</text>
+
+  <!-- ===== Zone C: outside ===== -->
+  <rect x="870" y="90" width="300" height="660" rx="14" class="zone"/>
+  <text x="890" y="116" class="zlabel">OUTSIDE THE HOUSE</text>
+
+  <rect x="896" y="132" width="248" height="72" rx="10" class="fut"/>
+  <text x="916" y="162" class="t" fill-opacity=".85">JEV by TypeSafe AI</text>
+  <text x="916" y="182" class="s">Optional cloud decision model</text>
+  <path d="M790 490 H836 V168 H894" class="flowd" marker-end="url(#ag)"/>
+
+  <rect x="896" y="250" width="248" height="72" rx="10" class="box"/>
+  <text x="916" y="280" class="t">Web Push service</text>
+  <text x="916" y="300" class="s">Apple and Google gateways</text>
+  <path d="M790 558 H850 V286 H894" class="flow" marker-end="url(#a)"/>
+  <text x="856" y="280" class="lbl">alerts</text>
+
+  <rect x="896" y="352" width="248" height="72" rx="10" class="box"/>
+  <text x="916" y="382" class="t">Tailscale</text>
+  <text x="916" y="402" class="s">Private encrypted tunnel, HTTPS</text>
+  <path d="M790 626 H864 V388 H894" class="flow" marker-end="url(#a)"/>
+  <text x="886" y="560" class="lbl" transform="rotate(-90 886 560)">app and API</text>
+
+  <!-- phone -->
+  <rect x="896" y="456" width="248" height="270" rx="12" class="box"/>
+  <rect x="916" y="476" width="64" height="118" rx="12" fill="#0b0f14" stroke="#4fd1c5" stroke-width="2"/>
+  <circle cx="948" cy="516" r="20" fill="none" stroke="#3ddc97" stroke-width="4"/>
+  <rect x="926" y="548" width="44" height="10" rx="4" fill="#4fd1c5"/>
+  <rect x="926" y="564" width="20" height="16" rx="3" fill="#1a232e" stroke="#f5b942" stroke-width="1.2"/>
+  <rect x="950" y="564" width="20" height="16" rx="3" fill="#1a232e" stroke="#2c3b4e" stroke-width="1.2"/>
+  <text x="996" y="496" class="t">AetherGuard app</text>
+  <text x="996" y="516" class="s">Progressive Web App</text>
+  <text x="996" y="534" class="s">iPhone, Android, desktop</text>
+  <g class="s">
+    <text x="916" y="626">Arm and disarm with PIN</text>
+    <text x="916" y="648">Live view by zone</text>
+    <text x="916" y="670">Event history and replay</text>
+    <text x="916" y="692">Push alerts on intrusion</text>
+  </g>
+  <path d="M1020 424 V452" class="flow" marker-end="url(#a)"/>
+  <path d="M1144 286 H1158 V440 H1100 V452" class="flow" marker-end="url(#a)"/>
+
+  <!-- legend -->
+  <path d="M906 762 H936" class="flow"/>
+  <text x="944" y="766" class="lbl">data flow</text>
+  <path d="M1016 762 H1046" class="flowd"/>
+  <text x="1054" y="766" class="lbl">optional or future</text>
+</svg>
