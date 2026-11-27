@@ -73,7 +73,7 @@ def create_app(cfg: Config, engine: Engine | None = None, start_engine: bool = T
     def auth(authorization: str | None = Header(default=None)) -> None:
         tok = authorization.removeprefix("Bearer ").strip() if authorization else None
         if not check_token(tok):
-            raise HTTPException(401, "token non valido")
+            raise HTTPException(401, "invalid token")
 
     # ---- pubblico ---------------------------------------------------------
     @app.get("/api/health")
@@ -101,22 +101,24 @@ def create_app(cfg: Config, engine: Engine | None = None, start_engine: bool = T
     async def arm(body: ArmBody | None = None):
         ok = await engine.arm(body.exit_delay_s if body else None)
         if not ok:
-            raise HTTPException(409, f"impossibile inserire dallo stato {engine.fsm.state}")
+            raise HTTPException(409, f"cannot arm from state {engine.fsm.state.value}")
         return engine.snapshot()
 
     @app.post("/api/disarm", dependencies=[Depends(auth)])
     async def disarm(body: DisarmBody):
         now = time.time()
         if now < pin_state["locked_until"]:
-            raise HTTPException(429, f"troppi tentativi, riprova tra {pin_state['locked_until'] - now:.0f}s")
+            wait = pin_state["locked_until"] - now
+            raise HTTPException(429, f"too many attempts, retry in {wait:.0f}s",
+                                headers={"Retry-After": f"{wait:.0f}"})
         if cfg.server.pin and not hmac.compare_digest(body.pin.encode(), cfg.server.pin.encode()):
             pin_state["fails"] += 1
-            storage.log("pin_fail", f"tentativo {pin_state['fails']}")
+            storage.log("pin_fail", f"attempt {pin_state['fails']}")
             if pin_state["fails"] >= PIN_MAX_FAILS:
                 pin_state["fails"], pin_state["locked_until"] = 0, now + PIN_LOCK_S
-                await engine.notifier.send(Alert("PIN errato ripetuto",
-                                                 "Disinserimento bloccato per 5 minuti.", "high", "pin"))
-            raise HTTPException(403, "PIN errato")
+                await engine.notifier.send(Alert(engine.t("pin.locked.title"), engine.t("pin.locked.body"),
+                                                 "high", "pin"))
+            raise HTTPException(403, "wrong PIN")
         pin_state["fails"] = 0
         await engine.disarm()
         return engine.snapshot()
@@ -152,7 +154,7 @@ def create_app(cfg: Config, engine: Engine | None = None, start_engine: bool = T
         if not ev:
             raise HTTPException(404)
         if ev["status"] == "open":
-            raise HTTPException(409, "evento ancora in corso")
+            raise HTTPException(409, "event still in progress")
         if ev.get("recording_path"):
             Path(ev["recording_path"]).unlink(missing_ok=True)
         storage.delete_event(event_id)
@@ -166,7 +168,7 @@ def create_app(cfg: Config, engine: Engine | None = None, start_engine: bool = T
     @app.get("/api/push/vapid", dependencies=[Depends(auth)])
     def vapid():
         if not engine.notifier.vapid:
-            raise HTTPException(503, "Web Push non configurato")
+            raise HTTPException(503, "Web Push not configured")
         return {"public_key": engine.notifier.vapid.public_key_b64}
 
     @app.post("/api/push/subscribe", dependencies=[Depends(auth)])
@@ -176,14 +178,14 @@ def create_app(cfg: Config, engine: Engine | None = None, start_engine: bool = T
 
     @app.post("/api/push/test", dependencies=[Depends(auth)])
     async def push_test():
-        await engine.notifier.send(Alert("AetherGuard", "Notifica di prova: funziona.", "normal", "test"))
+        await engine.notifier.send(Alert("AetherGuard", engine.t("push.test.body"), "normal", "test"))
         return {"ok": True}
 
     # ---- simulatore -----------------------------------------------------
     @app.post("/api/dev/scenario", dependencies=[Depends(auth)])
     def scenario(body: ScenarioBody):
         if cfg.source.kind != "simulator":
-            raise HTTPException(400, "disponibile solo con source.kind = simulator")
+            raise HTTPException(400, "only available with source.kind = simulator")
         try:
             engine.source.set_scenario(body.scenario)
         except ValueError as e:

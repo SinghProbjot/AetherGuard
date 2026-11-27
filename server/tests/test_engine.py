@@ -36,7 +36,7 @@ async def test_intrusion_flow(cfg, clock):
     await feed(eng, clock, 5, True)                  # entra qualcuno
     assert eng.fsm.state == S.PENDING and eng.event_id
     eid = eng.event_id
-    assert eng.notifier.sent[-1].title == "Presenza rilevata"
+    assert eng.notifier.sent[-1].title == "Presence detected"
     await feed(eng, clock, 30, True)                 # nessuno disinserisce
     assert eng.fsm.state == S.TRIGGERED
     assert any(a.priority == "high" for a in eng.notifier.sent)
@@ -68,7 +68,7 @@ async def test_sensors_offline_alert(cfg, clock):
     await feed(eng, clock, 2, False)
     clock.t += cfg.source.stale_after_s + 1
     await eng.tick()
-    assert eng.notifier.sent[-1].title == "Sensori offline"
+    assert eng.notifier.sent[-1].title == "Sensors offline"
 
 
 async def test_restart_keeps_armed(cfg, clock):
@@ -101,7 +101,7 @@ async def test_decider_gate_filters_event(cfg, clock):
     ev = eng.storage.list_events()[0]
     assert ev["outcome"] == "filtered" and ev["decision"]["label"] == "pet"
     assert eng.fsm.state == S.ARMED
-    assert eng.notifier.sent[-1].title == "Evento filtrato"
+    assert eng.notifier.sent[-1].title == "Event filtered"
 
 
 def test_api_auth_and_pin(cfg, clock):

@@ -13,6 +13,7 @@ from .alarm import AlarmFSM, Transition
 from .config import Config
 from .decider import BaseDecider, describe, make_decider, should_gate
 from .detector import IntrusionDetector
+from .i18n import Translator
 from .models import AlarmState as S
 from .models import Decision, Detection, SensingFrame
 from .notify import Alert, Notifier
@@ -59,6 +60,7 @@ class Engine:
         self.source = source
         self.decider = decider or make_decider(cfg)
         self.clock = clock
+        self.t = Translator(cfg.server.language)
         self.hub = LiveHub()
         self.detector = IntrusionDetector(cfg.detection)
         self.recorder = Recorder(cfg.recording, cfg.data_path / "recordings")
@@ -86,7 +88,7 @@ class Engine:
         if saved and saved.get("state") in (S.ARMING, S.ARMED, S.PENDING, S.TRIGGERED):
             # Riavvio (es. blackout) mentre ero fuori: resto inserito.
             self.fsm.state, self.fsm.since = S.ARMED, now
-            self.storage.log("restore", f"riavvio con allarme {saved['state']}: reinserito")
+            self.storage.log("restore", f"restart while {saved['state']}: re-armed")
             log.warning("Riavvio con allarme inserito: stato ripristinato ad ARMED")
         self._persist()
 
@@ -124,7 +126,7 @@ class Engine:
             self.sensors_offline_alerted = False
             self.storage.log("sensors_online", "")
             if self.fsm.state in GUARDED:
-                await self.notifier.send(Alert("Sensori di nuovo online", "Il flusso dai sensori è ripreso.",
+                await self.notifier.send(Alert(self.t("sensors.online.title"), self.t("sensors.online.body"),
                                                "normal", "sensors"))
         state = self.fsm.state
         self.recorder.push(f, buffering=state in GUARDED)
@@ -156,11 +158,10 @@ class Engine:
         stale = self.last_frame_ts is None or now - self.last_frame_ts > self.cfg.source.stale_after_s
         if stale and not self.sensors_offline_alerted and self.last_frame_ts is not None:
             self.sensors_offline_alerted = True
-            self.storage.log("sensors_offline", f"nessun dato da {now - self.last_frame_ts:.0f}s")
+            self.storage.log("sensors_offline", f"no data for {now - self.last_frame_ts:.0f}s")
             if self.fsm.state in GUARDED:
                 await self.notifier.send(Alert(
-                    "Sensori offline", "Nessun dato dai sensori mentre l'allarme è inserito: "
-                    "possibile guasto o manomissione.", "high", "sensors"))
+                    self.t("sensors.offline.title"), self.t("sensors.offline.body"), "high", "sensors"))
 
         self.recorder.flush()
         if now - self._last_retention > RETENTION_EVERY_S:
@@ -183,13 +184,13 @@ class Engine:
         self.storage.update_event(eid, recording_path=str(path))
         self.event_id, self.event_started, self.last_activity = eid, det.started_ts, det.ts
         self.event_reached_trigger = False
-        zones = ", ".join(det.zones) or "casa"
+        zones = ", ".join(det.zones) or self.t("home")
         t = self.fsm.detect(self.clock())
         self.hub.publish({"type": "event", "data": {"id": eid, "zones": det.zones, "kind": det.kind}})
         if t and t.new == S.PENDING:
             await self.notifier.send(Alert(
-                "Presenza rilevata",
-                f"Movimento in {zones}. Allarme tra {self.cfg.alarm.entry_delay_s:.0f}s se non disinserisci.",
+                self.t("presence.title"),
+                self.t("presence.body", zones=zones, delay=f"{self.cfg.alarm.entry_delay_s:.0f}"),
                 "normal", f"event-{eid}", f"/#/events/{eid}"))
         if t:
             await self._on_transition(t, "detector")
@@ -214,8 +215,8 @@ class Engine:
             self._close_event("filtered")
             t = self.fsm.cancel_pending(self.clock(), f"filtered:{d.label}")
             await self.notifier.send(Alert(
-                "Evento filtrato", f"Il modello lo classifica come {label_it(d.label)} "
-                f"({d.label_confidence:.0%}). Registrazione salvata.", "low", f"event-{eid}", f"/#/events/{eid}"))
+                self.t("filtered.title"),
+                self.t("filtered.body", label=self.t.label(d.label), conf=f"{d.label_confidence:.0%}"), "low", f"event-{eid}", f"/#/events/{eid}"))
             if t:
                 await self._on_transition(t, "decider")
 
@@ -240,7 +241,7 @@ class Engine:
         if t:
             await self._on_transition(t, "event_closed")
         await self.notifier.send(Alert(
-            "Evento concluso", "Nessun movimento da un po'. Il sistema resta inserito.",
+            self.t("event_closed.title"), self.t("event_closed.body"),
             "normal", f"event-{eid}", f"/#/events/{eid}"))
 
     # ---- transizioni ---------------------------------------------------
@@ -252,19 +253,21 @@ class Engine:
         if t.new == S.TRIGGERED:
             self.event_reached_trigger = True
             ev = self.storage.get_event(self.event_id) if self.event_id else None
-            zones = ", ".join(ev["zones"]) if ev and ev.get("zones") else "casa"
-            body = f"Presenza in {zones}."
+            zones = ", ".join(ev["zones"]) if ev and ev.get("zones") else self.t("home")
+            body = self.t("triggered.body", zones=zones)
             if ev and ev.get("decision"):
                 d = ev["decision"]
-                body += f" Modello: {label_it(d['label'])} ({d['label_confidence']:.0%})."
-            body += " Registrazione in corso."
-            await self.notifier.send(Alert("ALLARME: qualcuno è in casa", body, "high",
+                body += self.t("triggered.model", label=self.t.label(d["label"]),
+                               conf=f"{d['label_confidence']:.0%}")
+            body += self.t("triggered.rec")
+            await self.notifier.send(Alert(self.t("triggered.title"), body, "high",
                                            f"event-{self.event_id}", f"/#/events/{self.event_id}"))
             # TODO Fase 4: attivare sirena/relè qui.
         elif t.new == S.ARMED and t.reason == "exit_delay_elapsed":
-            await self.notifier.send(Alert("Allarme inserito", "La casa è sorvegliata.", "low", "state"))
+            await self.notifier.send(Alert(self.t("armed.title"), self.t("armed.body"), "low", "state"))
         elif t.new == S.DISARMED and t.old in (S.PENDING, S.TRIGGERED):
-            await self.notifier.send(Alert("Allarme disinserito", f"Disinserito da {by}.", "normal", "state"))
+            await self.notifier.send(Alert(self.t("disarmed.title"), self.t("disarmed.body", by=self.t.by(by)),
+                                           "normal", "state"))
 
     # ---- stato per API -------------------------------------------------
     def snapshot(self) -> dict:
@@ -321,11 +324,6 @@ class Engine:
         if self.event_id is not None:
             self._close_event("shutdown")
         self._persist()
-
-
-def label_it(label: str) -> str:
-    return {"intruder": "intruso", "pet": "animale", "environment": "disturbo ambientale",
-            "sensor_fault": "guasto sensori"}.get(label, label)
 
 
 def recordings_root(cfg: Config) -> Path:

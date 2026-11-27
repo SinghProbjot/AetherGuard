@@ -97,6 +97,7 @@ Read the full design in **[docs/01-architecture.md](docs/01-architecture.md)**.
 | **PIN protection** | Disarming needs a PIN; five wrong attempts lock disarming for five minutes. |
 | **Live app** | Zones, people, motion graph, event history and replay, on any phone or desktop. |
 | **Simulator** | Realistic scenarios (intruder, pet, noise, owner returning, sensors offline) without hardware. |
+| **Multilingual** | App in English and Italian, chosen per device; notifications in the server language. |
 
 ## Getting started
 
@@ -160,12 +161,6 @@ AetherGuard/
 | [02 Roadmap](docs/02-roadmap.md) | What is done and what comes next |
 | [03 Home setup](docs/03-home-setup.md) | Hardware, router notes, installation, calibration |
 | [04 Reference](docs/04-reference.md) | Configuration options, REST API, WebSocket messages |
-
-## Project status
-
-The server and the app are complete and verified end to end with the simulator.
-The next step is the installation at home with real ESP32-S3 nodes and the calibration of the
-thresholds on real data.
 
 ## Acknowledgements
 

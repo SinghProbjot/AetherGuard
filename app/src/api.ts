@@ -107,7 +107,7 @@ export function setToken(t: string) {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public retryAfter: number | null = null) {
     super(message);
   }
 }
@@ -128,7 +128,8 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     } catch {
       /* corpo non JSON */
     }
-    throw new ApiError(r.status, msg);
+    const ra = Number(r.headers.get("Retry-After"));
+    throw new ApiError(r.status, msg, Number.isFinite(ra) && ra > 0 ? ra : null);
   }
   return r.json() as Promise<T>;
 }
@@ -201,12 +202,13 @@ function b64ToBytes(b64: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-export async function enablePush(): Promise<string> {
+/** "ok" oppure un codice d'errore che l'app traduce. */
+export async function enablePush(): Promise<"ok" | "unsupported" | "denied"> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return "Questo browser non supporta le notifiche push. Su iPhone: aggiungi l'app alla schermata Home (iOS 16.4+) e aprila da lì.";
+    return "unsupported";
   }
   const perm = await Notification.requestPermission();
-  if (perm !== "granted") return "Permesso notifiche negato.";
+  if (perm !== "granted") return "denied";
   const reg = await navigator.serviceWorker.ready;
   const { public_key } = await api.vapid();
   let sub = await reg.pushManager.getSubscription();

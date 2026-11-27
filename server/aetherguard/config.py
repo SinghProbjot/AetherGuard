@@ -6,6 +6,8 @@ import tomllib
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 
+from .i18n import Translator
+
 
 @dataclass
 class ServerCfg:
@@ -16,6 +18,7 @@ class ServerCfg:
     data_dir: str = "data"
     app_dir: str = "../app/dist"
     timezone: str = "Europe/Rome"
+    language: str = "en"                  # lingua delle notifiche: "en" o "it"
 
 
 @dataclass
@@ -120,6 +123,7 @@ def load_config(path: str | Path | None) -> Config:
     cfg.server.token = os.environ.get("AG_TOKEN", cfg.server.token)
     cfg.server.pin = os.environ.get("AG_PIN", cfg.server.pin)
     cfg.source.ruview_token = os.environ.get("RUVIEW_API_TOKEN", cfg.source.ruview_token)
+    tr = Translator(cfg.server.language)  # valida la lingua all'avvio
     if not cfg.zones:
-        cfg.zones = [ZoneCfg(name="Casa", nodes=[])]
+        cfg.zones = [ZoneCfg(name=tr("default_zone"), nodes=[])]
     return cfg

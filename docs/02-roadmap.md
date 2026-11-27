@@ -19,7 +19,7 @@
 - [x] Decision layer with Laya (local) and a JEV interface, `annotate` and `gate` modes
 - [x] REST API, live WebSocket, PIN with lockout, SQLite storage
 - [x] Web Push with auto generated VAPID keys, ntfy fallback
-- [x] Test suite (17 tests) and end to end run with the server live
+- [x] Test suite (22 tests) and end to end run with the server live
 - [x] Dockerfile and Docker Compose stack (RuView and Core)
 
 ## Phase 2 · Progressive Web App
@@ -28,6 +28,7 @@
 - [x] Live zones, person count, motion and presence graph
 - [x] Event list, event detail with decision layer answers, replay timeline
 - [x] Settings: enable notifications, test alert, activity log
+- [x] Interface in English and Italian, language chosen per device; notification language set by `server.language`
 - [ ] Real push test on iPhone (needs HTTPS through Tailscale, Phase 3)
 
 ## Phase 3 · Real hardware at home

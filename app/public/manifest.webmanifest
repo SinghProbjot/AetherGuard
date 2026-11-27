@@ -1,7 +1,7 @@
 {
   "name": "AetherGuard",
   "short_name": "AetherGuard",
-  "description": "Allarme di casa con sensing WiFi",
+  "description": "Home alarm based on WiFi sensing",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

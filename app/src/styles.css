@@ -141,6 +141,8 @@ input:focus { border-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
 .chip.on { background: var(--accent); color: #062421; border-color: var(--accent); }
+.lang-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.login .lang-picker { justify-content: center; margin-top: 22px; }
 
 /* ---- eventi ---- */
 .events { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }

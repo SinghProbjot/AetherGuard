@@ -16,6 +16,7 @@ environment variables instead: `AG_TOKEN`, `AG_PIN`, `RUVIEW_API_TOKEN`.
 | `data_dir` | `data` | SQLite database, recordings, VAPID keys |
 | `app_dir` | `../app/dist` | Built app served on `/` |
 | `timezone` | `Europe/Rome` | Used in the decision layer descriptions |
+| `language` | `en` | Language of push and ntfy notifications and of the default zone name: `en` or `it`. The app has its own language setting on each device. |
 
 ### `[source]`
 
@@ -97,7 +98,7 @@ Base path `/api`. Every endpoint except `/api/health` requires `Authorization: B
 | `GET` | `/state` | | Alarm state, deadline, open event, sensors, last frame |
 | `GET` | `/config` | | Zones, delays, recording limits, decider, simulator scenarios |
 | `POST` | `/arm` | `{ "exit_delay_s": 60 }` optional | Start arming. `409` if not disarmed. |
-| `POST` | `/disarm` | `{ "pin": "1234" }` | Disarm. `403` wrong PIN, `429` locked. |
+| `POST` | `/disarm` | `{ "pin": "1234" }` | Disarm. `403` wrong PIN, `429` locked (seconds left in the `Retry-After` header). |
 | `GET` | `/events?limit=50&offset=0` | | Event history, newest first |
 | `GET` | `/events/{id}` | | One event with decision layer answers |
 | `GET` | `/events/{id}/frames?max_points=600` | | Recorded frames, downsampled for replay |
